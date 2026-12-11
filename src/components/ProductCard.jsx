@@ -8,18 +8,50 @@ const priceFormat = new Intl.NumberFormat('ru-RU', {
 
 function ProductCard({ product }) {
   const [inCart, setInCart] = useState(0)
+
   const available = product.stock - inCart
+
+  const hasDiscount = product.oldPrice > product.price
+
+  const discount = hasDiscount
+    ? Math.round(
+      (product.oldPrice - product.price)
+      / product.oldPrice * 100
+    )
+    : 0
 
   return (
     <article className="card">
-      <span className="card-category">{product.category}</span>
+      <span className="card-category">
+        {product.category}
+      </span>
+
       <h2>{product.title}</h2>
-      <p className="card-price">{priceFormat.format(product.price)}</p>
+
+      {hasDiscount && (
+        <div className="card-discount">
+          <s className="card-old-price">
+            {priceFormat.format(product.oldPrice)}
+          </s>
+
+          <span className="discount-badge">
+            −{discount}%
+          </span>
+        </div>
+      )}
+
+      <p className="card-price">
+        {priceFormat.format(product.price)}
+      </p>
 
       {product.stock > 0 ? (
-        <p className="card-stock">Осталось: {available} шт.</p>
+        <p className="card-stock">
+          Осталось: {available} шт.
+        </p>
       ) : (
-        <p className="card-stock out">Нет в наличии</p>
+        <p className="card-stock out">
+          Нет в наличии
+        </p>
       )}
 
       <button
@@ -29,7 +61,12 @@ function ProductCard({ product }) {
       >
         В корзину
       </button>
-      {inCart > 0 && <p className="card-incart">В корзине: {inCart}</p>}
+
+      {inCart > 0 && (
+        <p className="card-incart">
+          В корзине: {inCart}
+        </p>
+      )}
     </article>
   )
 }

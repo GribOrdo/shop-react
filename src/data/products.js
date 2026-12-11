@@ -4,6 +4,7 @@ export const products = [
     title: 'Ноутбук Aquarius Cmp NS685',
     category: 'Ноутбуки',
     price: 74990,
+    oldPrice: 89990,
     stock: 4
   },
   {
@@ -11,6 +12,7 @@ export const products = [
     title: 'Мышь беспроводная Defender',
     category: 'Периферия',
     price: 1290,
+    oldPrice: 1990,
     stock: 25
   },
   {
@@ -46,6 +48,7 @@ export const products = [
     title: 'Смартфон Samsung Galaxy A56',
     category: 'Смартфоны',
     price: 34990,
+    oldPrice: 39990,
     stock: 8
   },
   {
@@ -53,6 +56,7 @@ export const products = [
     title: 'Наушники беспроводные',
     category: 'Аудиотехника',
     price: 4990,
+    oldPrice: 6990,
     stock: 12
   },
   {
