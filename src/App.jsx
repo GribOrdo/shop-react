@@ -5,24 +5,30 @@ import { products } from './data/products.js'
 import './App.css'
 
 function App() {
+  const shopName = 'ТехноМаркет'
+
   const availableCount = products.filter(
     product => product.stock > 0
   ).length
 
+  const sortedProducts = products.toSorted(
+    (a, b) => a.price - b.price
+  )
+
   return (
     <>
       <Header
-        shopName="ТехноМаркет"
+        shopName={shopName}
         productCount={products.length}
         availableCount={availableCount}
       />
 
       <main>
-        <ProductList products={products} />
+        <ProductList products={sortedProducts} />
       </main>
 
       <Footer
-        shopName="ТехноМаркет"
+        shopName={shopName}
         year={new Date().getFullYear()}
       />
     </>
