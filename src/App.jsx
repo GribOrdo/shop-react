@@ -5,11 +5,16 @@ import { products } from './data/products.js'
 import './App.css'
 
 function App() {
+  const availableCount = products.filter(
+    product => product.stock > 0
+  ).length
+
   return (
     <>
       <Header
         shopName="ТехноМаркет"
         productCount={products.length}
+        availableCount={availableCount}
       />
 
       <main>
