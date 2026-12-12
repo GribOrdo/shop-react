@@ -4,6 +4,7 @@ import ProductList from './components/ProductList.jsx'
 import Footer from './components/Footer.jsx'
 import { products } from './data/products.js'
 import './App.css'
+import Cart from './components/Cart.jsx'
 
 function App() {
   const shopName = 'ТехноМаркет'
@@ -67,6 +68,43 @@ function App() {
       return [...prev, { productId, quantity: 1 }]
     })
   }
+  function changeQuantity(productId, delta) {
+    const product = products.find(
+      product => product.id === productId
+    )
+
+    if (!product) {
+      return
+    }
+
+    setCartItems(prev =>
+      prev
+        .map(item =>
+          item.productId === productId
+            ? {
+              ...item,
+              quantity: Math.min(
+                product.stock,
+                item.quantity + delta
+              )
+            }
+            : item
+        )
+        .filter(item => item.quantity > 0)
+    )
+  }
+
+  function removeFromCart(productId) {
+    setCartItems(prev =>
+      prev.filter(
+        item => item.productId !== productId
+      )
+    )
+  }
+
+  function clearCart() {
+    setCartItems([])
+  }
 
   return (
     <>
@@ -78,12 +116,27 @@ function App() {
         cartTotal={cartTotal}
       />
 
-      <main>
-        <ProductList
-          products={sortedProducts}
-          cartItems={cartItems}
-          onAdd={addToCart}
-        />
+      <main className="layout">
+        <div>
+          <ProductList
+            products={sortedProducts}
+            cartItems={cartItems}
+            onAdd={addToCart}
+          />
+        </div>
+
+        <aside>
+          <Cart
+            lines={cartLines}
+            total={cartTotal}
+            onChangeQuantity={changeQuantity}
+            onRemove={removeFromCart}
+            onClear={clearCart}
+            onCheckout={() =>
+              console.log('Оформление заказа сделаем в части 7')
+            }
+          />
+        </aside>
       </main>
 
       <Footer
