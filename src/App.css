@@ -269,3 +269,9 @@ textarea {
   border: 1px solid #1a7f37;
   border-radius: 8px;
 }
+.quantity-input {
+  width: 55px;
+  padding: 4px;
+  text-align: center;
+  box-sizing: border-box;
+}

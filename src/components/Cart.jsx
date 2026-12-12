@@ -4,6 +4,7 @@ function Cart({
   lines,
   total,
   onChangeQuantity,
+  onSetQuantity,
   onRemove,
   onClear,
   onCheckout
@@ -44,7 +45,21 @@ function Cart({
                 −
               </button>
 
-              <span>{line.quantity}</span>
+              <input
+                type="number"
+                className="quantity-input"
+                aria-label={`Количество: ${line.product.title}`}
+                min={1}
+                max={line.product.stock}
+                step={1}
+                value={line.quantity}
+                onChange={e =>
+                  onSetQuantity(
+                    line.productId,
+                    e.target.value
+                  )
+                }
+              />
 
               <button
                 type="button"

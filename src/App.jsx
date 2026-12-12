@@ -125,6 +125,37 @@ function App() {
         .filter(item => item.quantity > 0)
     )
   }
+  function setQuantity(productId, quantity) {
+    const product = products.find(
+      product => product.id === productId
+    )
+
+    if (!product || product.stock <= 0) {
+      return
+    }
+
+    const number = Number(quantity)
+
+    if (!Number.isFinite(number)) {
+      return
+    }
+
+    const validQuantity = Math.min(
+      product.stock,
+      Math.max(1, Math.trunc(number))
+    )
+
+    setCartItems(prev =>
+      prev.map(item =>
+        item.productId === productId
+          ? {
+            ...item,
+            quantity: validQuantity
+          }
+          : item
+      )
+    )
+  }
 
   function removeFromCart(productId) {
     setCartItems(prev =>
@@ -213,6 +244,7 @@ function App() {
               lines={cartLines}
               total={cartTotal}
               onChangeQuantity={changeQuantity}
+              onSetQuantity={setQuantity}
               onRemove={removeFromCart}
               onClear={clearCart}
               onCheckout={() => setIsCheckout(true)}
