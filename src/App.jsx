@@ -23,11 +23,8 @@ const initialFilters = {
   sort: 'price-asc',
 }
 
-const categories = [
-  ...new Set(products.map(product => product.category))
-].toSorted()
-
 function App() {
+  const [catalog, setCatalog] = useState(products)
   const shopName = 'ТехноМаркет'
 
   const [cartItems, dispatch] = useReducer(
@@ -38,18 +35,22 @@ function App() {
   const [isCheckout, setIsCheckout] = useState(false)
   const [lastOrder, setLastOrder] = useState(null)
 
-  const availableCount = products.filter(
+  const categories = [
+    ...new Set(catalog.map(product => product.category))
+  ].toSorted()
+
+  const availableCount = catalog.filter(
     product => product.stock > 0
   ).length
 
   const visibleProducts = sortProducts(
-    filterProducts(products, filters),
+    filterProducts(catalog, filters),
     filters.sort
   )
 
   const cartLines = cartItems.map(item => ({
     ...item,
-    product: products.find(
+    product: catalog.find(
       product => product.id === item.productId
     ),
   }))
@@ -72,7 +73,7 @@ function App() {
   }
 
   function addToCart(productId) {
-    const product = products.find(
+    const product = catalog.find(
       product => product.id === productId
     )
 
@@ -90,7 +91,7 @@ function App() {
   }
 
   function changeQuantity(productId, delta) {
-    const product = products.find(
+    const product = catalog.find(
       product => product.id === productId
     )
 
@@ -107,7 +108,7 @@ function App() {
   }
 
   function setQuantity(productId, quantity) {
-    const product = products.find(
+    const product = catalog.find(
       product => product.id === productId
     )
 
@@ -171,6 +172,24 @@ function App() {
 
     console.log('Новый заказ:', order)
 
+    setCatalog(prev =>
+      prev.map(product => {
+        const item = order.items.find(
+          item => item.productId === product.id
+        )
+
+        if (!item) {
+          return product
+        }
+
+        return {
+          ...product,
+
+          stock: product.stock - item.quantity,
+        }
+      })
+    )
+
     setLastOrder(order)
     dispatch({ type: 'clear' })
     setIsCheckout(false)
@@ -180,7 +199,7 @@ function App() {
     <>
       <Header
         shopName={shopName}
-        productCount={products.length}
+        productCount={catalog.length}
         availableCount={availableCount}
         cartCount={cartCount}
         cartTotal={cartTotal}
@@ -196,7 +215,7 @@ function App() {
           />
 
           <p className="results-count">
-            Найдено {visibleProducts.length} из {products.length}
+            Найдено {visibleProducts.length} из {catalog.length}
           </p>
 
           <ProductList
