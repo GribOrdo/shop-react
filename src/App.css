@@ -300,3 +300,7 @@ textarea {
     background: #dafbe1;
     color: #1a7f37;
   }
+.promo-discount {
+  color: #1a7f37;
+  font-weight: bold;
+}

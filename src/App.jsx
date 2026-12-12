@@ -7,6 +7,7 @@ import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
 import { products } from './data/products.js'
+import { calculatePromoDiscount } from './utils/promo.js'
 import {
   filterProducts,
   sortProducts
@@ -169,10 +170,16 @@ function App() {
     setCartItems([])
     setIsCheckout(false)
   }
+
   function placeOrder(customer) {
     if (cartLines.length === 0) {
       return
     }
+
+    const discount = calculatePromoDiscount(
+      cartTotal,
+      customer.promo
+    )
 
     const order = {
       number: Date.now() % 100000,
@@ -186,7 +193,13 @@ function App() {
         quantity: line.quantity,
       })),
 
-      total: cartTotal,
+      promoCode: customer.promo.trim().toUpperCase(),
+
+      subtotal: cartTotal,
+
+      discount,
+
+      total: cartTotal - discount,
     }
 
     console.log('Новый заказ:', order)

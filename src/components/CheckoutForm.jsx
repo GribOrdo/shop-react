@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { formatPrice } from '../utils/format.js'
+import {
+  isValidPromo,
+  calculatePromoDiscount
+} from '../utils/promo.js'
 
 const initialForm = {
   name: '',
@@ -9,6 +13,7 @@ const initialForm = {
   address: '',
   comment: '',
   agree: false,
+  promo: '',
 }
 
 function validate(form) {
@@ -37,6 +42,13 @@ function validate(form) {
     errors.agree = 'Нужно согласие на обработку персональных данных'
   }
 
+  if (
+    form.promo.trim() !== '' &&
+    !isValidPromo(form.promo)
+  ) {
+    errors.promo = 'Недействительный промокод'
+  }
+
   return errors
 }
 
@@ -46,6 +58,13 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
 
   const errors = validate(form)
   const hasErrors = Object.keys(errors).length > 0
+
+  const discount = calculatePromoDiscount(
+    total,
+    form.promo
+  )
+
+  const finalTotal = total - discount
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -193,8 +212,32 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
 
       {showError('agree')}
 
+      <label>
+        Промокод
+
+        <input
+          type="text"
+          name="promo"
+          placeholder="Например, STUDENT10"
+          value={form.promo}
+          onChange={handleChange}
+        />
+      </label>
+
+      {showError('promo')}
+
+      <p>
+        Стоимость товаров: {formatPrice(total)}
+      </p>
+
+      {discount > 0 && (
+        <p className="promo-discount">
+          Скидка: {formatPrice(discount)}
+        </p>
+      )}
+
       <p className="cart-total">
-        К оплате: {formatPrice(total)}
+        К оплате: {formatPrice(finalTotal)}
       </p>
 
       <div className="cart-actions">
