@@ -1,6 +1,6 @@
 import CheckoutForm from './components/CheckoutForm.jsx'
 import { formatPrice } from './utils/format.js'
-import { useState } from 'react'
+import { useState, useReducer } from 'react'
 import Header from './components/Header.jsx'
 import ProductList from './components/ProductList.jsx'
 import Footer from './components/Footer.jsx'
@@ -8,6 +8,7 @@ import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
 import { products } from './data/products.js'
 import { calculatePromoDiscount } from './utils/promo.js'
+import { cartReducer } from './utils/cartReducer.js'
 import {
   filterProducts,
   sortProducts
@@ -29,7 +30,10 @@ const categories = [
 function App() {
   const shopName = 'ТехноМаркет'
 
-  const [cartItems, setCartItems] = useState([])
+  const [cartItems, dispatch] = useReducer(
+    cartReducer,
+    []
+  )
   const [filters, setFilters] = useState(initialFilters)
   const [isCheckout, setIsCheckout] = useState(false)
   const [lastOrder, setLastOrder] = useState(null)
@@ -72,32 +76,16 @@ function App() {
       product => product.id === productId
     )
 
-    if (!product || product.stock <= 0) {
+    if (!product) {
       return
     }
 
-    setCartItems(prev => {
-      const existing = prev.find(
-        item => item.productId === productId
-      )
-
-      if (existing) {
-        if (existing.quantity >= product.stock) {
-          return prev
-        }
-
-        return prev.map(item =>
-          item.productId === productId
-            ? {
-              ...item,
-              quantity: item.quantity + 1
-            }
-            : item
-        )
-      }
-
-      return [...prev, { productId, quantity: 1 }]
+    dispatch({
+      type: 'add',
+      productId,
+      stock: product.stock,
     })
+
     setLastOrder(null)
   }
 
@@ -110,64 +98,43 @@ function App() {
       return
     }
 
-    setCartItems(prev =>
-      prev
-        .map(item =>
-          item.productId === productId
-            ? {
-              ...item,
-              quantity: Math.min(
-                product.stock,
-                item.quantity + delta
-              )
-            }
-            : item
-        )
-        .filter(item => item.quantity > 0)
-    )
+    dispatch({
+      type: 'change',
+      productId,
+      delta,
+      stock: product.stock,
+    })
   }
+
   function setQuantity(productId, quantity) {
     const product = products.find(
       product => product.id === productId
     )
 
-    if (!product || product.stock <= 0) {
+    if (!product) {
       return
     }
 
-    const number = Number(quantity)
-
-    if (!Number.isFinite(number)) {
-      return
-    }
-
-    const validQuantity = Math.min(
-      product.stock,
-      Math.max(1, Math.trunc(number))
-    )
-
-    setCartItems(prev =>
-      prev.map(item =>
-        item.productId === productId
-          ? {
-            ...item,
-            quantity: validQuantity
-          }
-          : item
-      )
-    )
+    dispatch({
+      type: 'set',
+      productId,
+      quantity,
+      stock: product.stock,
+    })
   }
 
   function removeFromCart(productId) {
-    setCartItems(prev =>
-      prev.filter(
-        item => item.productId !== productId
-      )
-    )
+    dispatch({
+      type: 'remove',
+      productId,
+    })
   }
 
   function clearCart() {
-    setCartItems([])
+    dispatch({
+      type: 'clear',
+    })
+
     setIsCheckout(false)
   }
 
@@ -205,7 +172,7 @@ function App() {
     console.log('Новый заказ:', order)
 
     setLastOrder(order)
-    setCartItems([])
+    dispatch({ type: 'clear' })
     setIsCheckout(false)
   }
 
