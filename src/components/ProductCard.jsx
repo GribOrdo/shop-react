@@ -1,14 +1,6 @@
-import { useState } from 'react'
+import { formatPrice } from '../utils/format.js'
 
-const priceFormat = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB',
-  maximumFractionDigits: 0,
-})
-
-function ProductCard({ product }) {
-  const [inCart, setInCart] = useState(0)
-
+function ProductCard({ product, inCart, onAdd }) {
   const available = product.stock - inCart
 
   const hasDiscount = product.oldPrice > product.price
@@ -31,7 +23,7 @@ function ProductCard({ product }) {
       {hasDiscount && (
         <div className="card-discount">
           <s className="card-old-price">
-            {priceFormat.format(product.oldPrice)}
+            {formatPrice(product.oldPrice)}
           </s>
 
           <span className="discount-badge">
@@ -41,7 +33,7 @@ function ProductCard({ product }) {
       )}
 
       <p className="card-price">
-        {priceFormat.format(product.price)}
+        {formatPrice(product.price)}
       </p>
 
       {product.stock > 0 ? (
@@ -56,8 +48,8 @@ function ProductCard({ product }) {
 
       <button
         type="button"
-        disabled={available === 0}
-        onClick={() => setInCart(inCart + 1)}
+        disabled={available <= 0}
+        onClick={() => onAdd(product.id)}
       >
         В корзину
       </button>

@@ -110,3 +110,18 @@ main {
   .footer p {
     margin: 0;
   }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+  .header p {
+    margin: 4px 0 0;
+  }
+
+.header-cart {
+  font-weight: bold;
+}
