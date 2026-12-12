@@ -2,21 +2,40 @@ import { useState } from 'react'
 import Header from './components/Header.jsx'
 import ProductList from './components/ProductList.jsx'
 import Footer from './components/Footer.jsx'
-import { products } from './data/products.js'
-import './App.css'
 import Cart from './components/Cart.jsx'
+import Filters from './components/Filters.jsx'
+import { products } from './data/products.js'
+import {
+  filterProducts,
+  sortProducts
+} from './utils/catalog.js'
+
+import './App.css'
+
+const initialFilters = {
+  query: '',
+  category: '',
+  onlyInStock: false,
+  sort: 'price-asc',
+}
+
+const categories = [
+  ...new Set(products.map(product => product.category))
+].toSorted()
 
 function App() {
   const shopName = 'ТехноМаркет'
 
   const [cartItems, setCartItems] = useState([])
+  const [filters, setFilters] = useState(initialFilters)
 
   const availableCount = products.filter(
     product => product.stock > 0
   ).length
 
-  const sortedProducts = products.toSorted(
-    (a, b) => a.price - b.price
+  const visibleProducts = sortProducts(
+    filterProducts(products, filters),
+    filters.sort
   )
 
   const cartLines = cartItems.map(item => ({
@@ -35,6 +54,13 @@ function App() {
     (sum, line) => sum + line.product.price * line.quantity,
     0
   )
+
+  function updateFilter(name, value) {
+    setFilters(prev => ({
+      ...prev,
+      [name]: value
+    }))
+  }
 
   function addToCart(productId) {
     const product = products.find(
@@ -68,6 +94,7 @@ function App() {
       return [...prev, { productId, quantity: 1 }]
     })
   }
+
   function changeQuantity(productId, delta) {
     const product = products.find(
       product => product.id === productId
@@ -118,8 +145,17 @@ function App() {
 
       <main className="layout">
         <div>
+          <Filters
+            filters={filters}
+            categories={categories}
+            onChange={updateFilter}
+            onReset={() =>
+              setFilters(initialFilters)
+            }
+          />
+
           <ProductList
-            products={sortedProducts}
+            products={visibleProducts}
             cartItems={cartItems}
             onAdd={addToCart}
           />
