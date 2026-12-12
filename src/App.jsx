@@ -1,3 +1,5 @@
+import CheckoutForm from './components/CheckoutForm.jsx'
+import { formatPrice } from './utils/format.js'
 import { useState } from 'react'
 import Header from './components/Header.jsx'
 import ProductList from './components/ProductList.jsx'
@@ -28,6 +30,8 @@ function App() {
 
   const [cartItems, setCartItems] = useState([])
   const [filters, setFilters] = useState(initialFilters)
+  const [isCheckout, setIsCheckout] = useState(false)
+  const [lastOrder, setLastOrder] = useState(null)
 
   const availableCount = products.filter(
     product => product.stock > 0
@@ -93,6 +97,7 @@ function App() {
 
       return [...prev, { productId, quantity: 1 }]
     })
+    setLastOrder(null)
   }
 
   function changeQuantity(productId, delta) {
@@ -131,6 +136,33 @@ function App() {
 
   function clearCart() {
     setCartItems([])
+    setIsCheckout(false)
+  }
+  function placeOrder(customer) {
+    if (cartLines.length === 0) {
+      return
+    }
+
+    const order = {
+      number: Date.now() % 100000,
+
+      customer,
+
+      items: cartLines.map(line => ({
+        productId: line.productId,
+        title: line.product.title,
+        price: line.product.price,
+        quantity: line.quantity,
+      })),
+
+      total: cartTotal,
+    }
+
+    console.log('Новый заказ:', order)
+
+    setLastOrder(order)
+    setCartItems([])
+    setIsCheckout(false)
   }
 
   return (
@@ -162,16 +194,30 @@ function App() {
         </div>
 
         <aside>
-          <Cart
-            lines={cartLines}
-            total={cartTotal}
-            onChangeQuantity={changeQuantity}
-            onRemove={removeFromCart}
-            onClear={clearCart}
-            onCheckout={() =>
-              console.log('Оформление заказа сделаем в части 7')
-            }
-          />
+          {lastOrder && (
+            <p className="success">
+              Спасибо, {lastOrder.customer.name}!
+              Заказ №{lastOrder.number} на{' '}
+              {formatPrice(lastOrder.total)} оформлен.
+            </p>
+          )}
+
+          {isCheckout && cartLines.length > 0 ? (
+            <CheckoutForm
+              total={cartTotal}
+              onSubmit={placeOrder}
+              onCancel={() => setIsCheckout(false)}
+            />
+          ) : (
+            <Cart
+              lines={cartLines}
+              total={cartTotal}
+              onChangeQuantity={changeQuantity}
+              onRemove={removeFromCart}
+              onClear={clearCart}
+              onCheckout={() => setIsCheckout(true)}
+            />
+          )}
         </aside>
       </main>
 
