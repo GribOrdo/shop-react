@@ -212,15 +212,18 @@ function App() {
             filters={filters}
             categories={categories}
             onChange={updateFilter}
-            onReset={() =>
-              setFilters(initialFilters)
-            }
+            onReset={() => setFilters(initialFilters)}
           />
+
+          <p className="results-count">
+            Найдено {visibleProducts.length} из {products.length}
+          </p>
 
           <ProductList
             products={visibleProducts}
             cartItems={cartItems}
             onAdd={addToCart}
+            onReset={() => setFilters(initialFilters)}
           />
         </div>
 

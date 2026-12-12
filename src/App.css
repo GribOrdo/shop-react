@@ -275,3 +275,16 @@ textarea {
   text-align: center;
   box-sizing: border-box;
 }
+.results-count {
+  color: #656d76;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.empty-results {
+  padding: 32px;
+  background: white;
+  border: 1px dashed #d0d7de;
+  border-radius: 8px;
+  text-align: center;
+}
