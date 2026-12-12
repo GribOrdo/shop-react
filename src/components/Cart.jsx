@@ -1,4 +1,5 @@
 import { formatPrice } from '../utils/format.js'
+import { FREE_DELIVERY_FROM } from '../utils/delivery.js'
 
 function Cart({
   lines,
@@ -9,6 +10,10 @@ function Cart({
   onClear,
   onCheckout
 }) {
+  const remaining = Math.max(
+    0,
+    FREE_DELIVERY_FROM - total
+  )
   if (lines.length === 0) {
     return (
       <section className="cart">
@@ -95,6 +100,17 @@ function Cart({
 
       <p className="cart-total">
         Итого: {formatPrice(total)}
+      </p>
+
+      <p className={
+        remaining > 0
+          ? 'delivery-info'
+          : 'delivery-info free'
+      }>
+        {remaining > 0
+          ? `До бесплатной доставки осталось ${formatPrice(remaining)}`
+          : 'Доставка бесплатно'
+        }
       </p>
 
       <div className="cart-actions">

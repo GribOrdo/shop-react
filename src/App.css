@@ -288,3 +288,15 @@ textarea {
   border-radius: 8px;
   text-align: center;
 }
+.delivery-info {
+  padding: 10px;
+  background: #fff8c5;
+  border-radius: 6px;
+  color: #7d4e00;
+  font-size: 14px;
+}
+
+  .delivery-info.free {
+    background: #dafbe1;
+    color: #1a7f37;
+  }
