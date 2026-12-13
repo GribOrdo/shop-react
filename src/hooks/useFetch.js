@@ -19,15 +19,20 @@ export function useFetch(
   })
 
   useEffect(() => {
-    let ignore = false
+    const controller = new AbortController()
 
     async function load() {
       try {
         const { deps } = JSON.parse(key)
 
-        const data = await loader(...deps)
+        const data = await loader(
+          ...deps,
+          {
+            signal: controller.signal,
+          }
+        )
 
-        if (!ignore) {
+        if (!controller.signal.aborted) {
           setResult({
             key,
             data,
@@ -35,7 +40,10 @@ export function useFetch(
           })
         }
       } catch (error) {
-        if (!ignore) {
+        if (
+          error.name !== 'AbortError' &&
+          !controller.signal.aborted
+        ) {
           setResult({
             key,
             data: null,
@@ -48,7 +56,7 @@ export function useFetch(
     load()
 
     return () => {
-      ignore = true
+      controller.abort()
     }
   }, [loader, key])
 

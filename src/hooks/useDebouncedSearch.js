@@ -12,22 +12,34 @@ export function useDebouncedSearch(query) {
       return
     }
 
-    let ignore = false
+    const controller = new AbortController()
 
     const timer = setTimeout(async () => {
       try {
-        const data = await searchProducts(searchQuery)
+        const data = await searchProducts(
+          searchQuery,
+          {
+            signal: controller.signal,
+          }
+        )
 
-        if (!ignore) {
+        if (!controller.signal.aborted) {
           setResult({
             query: searchQuery,
             attempt,
-            ids: data.map(product => product.id),
+
+            ids: data.map(
+              product => product.id
+            ),
+
             error: null,
           })
         }
       } catch (error) {
-        if (!ignore) {
+        if (
+          error.name !== 'AbortError' &&
+          !controller.signal.aborted
+        ) {
           setResult({
             query: searchQuery,
             attempt,
@@ -39,8 +51,8 @@ export function useDebouncedSearch(query) {
     }, 300)
 
     return () => {
-      ignore = true
       clearTimeout(timer)
+      controller.abort()
     }
   }, [searchQuery, attempt])
 
