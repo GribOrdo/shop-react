@@ -1,24 +1,41 @@
-import CheckoutForm from './components/CheckoutForm.jsx'
-import { formatPrice } from './utils/format.js'
 import { useState, useReducer, useEffect } from 'react'
+
 import Header from './components/Header.jsx'
+import Footer from './components/Footer.jsx'
 import ProductList from './components/ProductList.jsx'
 import ProductDetails from './components/ProductDetails.jsx'
 import ProductSkeleton from './components/ProductSkeleton.jsx'
-import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
-import { useFetch } from './hooks/useFetch.js'
-import { loadFilters, saveFilters } from './utils/filterStorage.js'
+import CheckoutForm from './components/CheckoutForm.jsx'
 
-import { loadCart, saveCart } from './utils/cartStorage.js'
+import {
+  fetchProducts,
+  createOrder,
+  updateProductStock
+} from './api.js'
 
-import { fetchProducts, createOrder, updateProductStock } from './api.js'
+import {
+  filterProducts,
+  sortProducts
+} from './utils/catalog.js'
 
-import { calculatePromoDiscount } from './utils/promo.js'
+import {
+  loadCart,
+  saveCart
+} from './utils/cartStorage.js'
+
+import {
+  loadFilters,
+  saveFilters
+} from './utils/filterStorage.js'
+
 import { cartReducer } from './utils/cartReducer.js'
+import { calculatePromoDiscount } from './utils/promo.js'
+import { formatPrice } from './utils/format.js'
 
-import { filterProducts, sortProducts } from './utils/catalog.js'
+import { useFetch } from './hooks/useFetch.js'
+import { useDebouncedSearch } from './hooks/useDebouncedSearch.js'
 
 import './App.css'
 
@@ -30,7 +47,6 @@ const initialFilters = {
 }
 
 function App() {
-
   const shopName = 'ТехноМаркет'
 
   const {
@@ -56,16 +72,21 @@ function App() {
   const [filters, setFilters] = useState(
     () => loadFilters(initialFilters)
   )
+
   const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
-
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
   const [stockUpdateError, setStockUpdateError] = useState(null)
-
   const [lastOrder, setLastOrder] = useState(null)
 
-  
+  const {
+    ids: searchIds,
+    error: searchError,
+    isLoading: searchLoading,
+    reload: retrySearch,
+    reset: resetSearch,
+  } = useDebouncedSearch(filters.query)
 
   useEffect(() => {
     saveCart(cartItems)
@@ -76,15 +97,28 @@ function App() {
   }, [filters])
 
   const categories = [
-    ...new Set(catalog.map(product => product.category))
+    ...new Set(
+      catalog.map(product => product.category)
+    )
   ].toSorted()
 
   const availableCount = catalog.filter(
     product => product.stock > 0
   ).length
 
+  const searchQuery = filters.query.trim()
+
+  const matchedProducts = searchQuery === ''
+    ? catalog
+    : catalog.filter(product =>
+      searchIds.includes(product.id)
+    )
+
   const visibleProducts = sortProducts(
-    filterProducts(catalog, filters),
+    filterProducts(matchedProducts, {
+      ...filters,
+      query: '',
+    }),
     filters.sort
   )
 
@@ -104,9 +138,11 @@ function App() {
   )
 
   const cartTotal = cartLines.reduce(
-    (sum, line) => sum + line.product.price * line.quantity,
+    (sum, line) =>
+      sum + line.product.price * line.quantity,
     0
   )
+
   useEffect(() => {
     document.title = cartCount > 0
       ? `(${cartCount}) ТехноМаркет`
@@ -116,6 +152,7 @@ function App() {
   function retryLoad() {
     reload()
   }
+
   function getQuantity(productId) {
     const item = cartItems.find(
       item => item.productId === productId
@@ -123,11 +160,24 @@ function App() {
 
     return item ? item.quantity : 0
   }
+
   function updateFilter(name, value) {
+    if (
+      name === 'query' &&
+      value.trim() !== searchQuery
+    ) {
+      resetSearch()
+    }
+
     setFilters(prev => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }))
+  }
+
+  function resetFilters() {
+    resetSearch()
+    setFilters(initialFilters)
   }
 
   function addToCart(productId) {
@@ -139,7 +189,7 @@ function App() {
       product => product.id === productId
     )
 
-    if (!product) {
+    if (!product || product.stock <= 0) {
       return
     }
 
@@ -215,6 +265,7 @@ function App() {
     })
 
     setIsCheckout(false)
+    setSubmitError(null)
   }
 
   async function placeOrder(customer) {
@@ -235,30 +286,33 @@ function App() {
 
       const errors = []
 
-      const orderLines = cartItems.map(item => {
-        const product = freshCatalog.find(
-          product => product.id === item.productId
-        )
-
-        if (!product) {
-          errors.push(
-            `Товар с ID ${item.productId} больше недоступен.`
+      const orderLines = cartItems
+        .map(item => {
+          const product = freshCatalog.find(
+            product =>
+              product.id === item.productId
           )
 
-          return null
-        }
+          if (!product) {
+            errors.push(
+              `Товар с ID ${item.productId} больше недоступен.`
+            )
 
-        if (item.quantity > product.stock) {
-          errors.push(
-            `${product.title}: осталось ${product.stock} шт., в корзине ${item.quantity} шт.`
-          )
-        }
+            return null
+          }
 
-        return {
-          ...item,
-          product,
-        }
-      }).filter(line => line !== null)
+          if (item.quantity > product.stock) {
+            errors.push(
+              `${product.title}: осталось ${product.stock} шт., в корзине ${item.quantity} шт.`
+            )
+          }
+
+          return {
+            ...item,
+            product,
+          }
+        })
+        .filter(line => line !== null)
 
       if (orderLines.length === cartItems.length) {
         setCatalog(freshCatalog)
@@ -270,10 +324,11 @@ function App() {
 
       const pricesChanged = orderLines.some(line => {
         const previous = cartLines.find(
-          item => item.productId === line.productId
+          item =>
+            item.productId === line.productId
         )
 
-        return previous &&
+        return !previous ||
           previous.product.price !== line.product.price
       })
 
@@ -352,7 +407,9 @@ function App() {
 
       setLastOrder(order)
 
-      dispatch({ type: 'clear' })
+      dispatch({
+        type: 'clear',
+      })
 
       setIsCheckout(false)
     } catch (error) {
@@ -399,38 +456,62 @@ function App() {
               {selectedId !== null && (
                 <ProductDetails
                   productId={selectedId}
+
                   stock={catalog.find(
-                    product => product.id === selectedId
+                    product =>
+                      product.id === selectedId
                   )?.stock}
+
                   inCart={getQuantity(selectedId)}
+
                   onAdd={addToCart}
                   onSelect={setSelectedId}
-                  onClose={() => setSelectedId(null)}
+
+                  onClose={() =>
+                    setSelectedId(null)
+                  }
                 />
               )}
+
               <Filters
                 filters={filters}
                 categories={categories}
                 onChange={updateFilter}
-                onReset={() =>
-                  setFilters(initialFilters)
-                }
+                onReset={resetFilters}
               />
 
-              <p className="results-count">
-                Найдено {visibleProducts.length}
-                {' '}из {catalog.length}
-              </p>
+              {searchLoading ? (
+                <ProductSkeleton />
+              ) : searchError ? (
+                <div className="load-error">
+                  <p>
+                    Ошибка поиска:
+                    {' '}{searchError}
+                  </p>
 
-              <ProductList
-                products={visibleProducts}
-                cartItems={cartItems}
-                onAdd={addToCart}
-                onSelect={setSelectedId}
-                onReset={() =>
-                  setFilters(initialFilters)
-                }
-              />
+                  <button
+                    type="button"
+                    onClick={retrySearch}
+                  >
+                    Повторить
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p className="results-count">
+                    Найдено {visibleProducts.length}
+                    {' '}из {catalog.length}
+                  </p>
+
+                  <ProductList
+                    products={visibleProducts}
+                    cartItems={cartItems}
+                    onAdd={addToCart}
+                    onSelect={setSelectedId}
+                    onReset={resetFilters}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
@@ -456,6 +537,7 @@ function App() {
               isSubmitting={isSubmitting}
               submitError={submitError}
               onSubmit={placeOrder}
+
               onCancel={() => {
                 setIsCheckout(false)
                 setSubmitError(null)
@@ -465,10 +547,12 @@ function App() {
             <Cart
               lines={cartLines}
               total={cartTotal}
+
               onChangeQuantity={changeQuantity}
               onSetQuantity={setQuantity}
               onRemove={removeFromCart}
               onClear={clearCart}
+
               onCheckout={() => {
                 if (status === 'success') {
                   setSubmitError(null)

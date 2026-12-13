@@ -27,14 +27,20 @@ export function fetchProducts() {
   return request('/products')
 }
 
+export function fetchProduct(id) {
+  return request(`/products/${id}`)
+}
+
 export function fetchProductsByCategory(category) {
   return request(
     `/products?category=${encodeURIComponent(category)}`
   )
 }
 
-export function fetchProduct(id) {
-  return request(`/products/${id}`)
+export function searchProducts(query) {
+  return request(
+    `/products?title:contains=${encodeURIComponent(query)}`
+  )
 }
 
 export function createOrder(order) {
