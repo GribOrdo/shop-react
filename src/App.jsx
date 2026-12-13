@@ -1,6 +1,6 @@
 import CheckoutForm from './components/CheckoutForm.jsx'
 import { formatPrice } from './utils/format.js'
-import { useState, useReducer } from 'react'
+import { useState, useReducer, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import ProductList from './components/ProductList.jsx'
 import Footer from './components/Footer.jsx'
@@ -64,6 +64,11 @@ function App() {
     (sum, line) => sum + line.product.price * line.quantity,
     0
   )
+  useEffect(() => {
+    document.title = cartCount > 0
+      ? `(${cartCount}) ТехноМаркет`
+      : 'ТехноМаркет'
+  }, [cartCount])
 
   function updateFilter(name, value) {
     setFilters(prev => ({
