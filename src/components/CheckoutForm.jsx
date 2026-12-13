@@ -52,7 +52,13 @@ function validate(form) {
   return errors
 }
 
-function CheckoutForm({ total, onSubmit, onCancel }) {
+function CheckoutForm({
+  total,
+  isSubmitting,
+  submitError,
+  onSubmit,
+  onCancel
+}) {
   const [form, setForm] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
 
@@ -82,7 +88,7 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
 
     setSubmitted(true)
 
-    if (hasErrors) {
+    if (hasErrors || isSubmitting) {
       return
     }
 
@@ -240,17 +246,30 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
         К оплате: {formatPrice(finalTotal)}
       </p>
 
+      {submitError && (
+        <p className="error">
+          Не удалось оформить заказ:
+          {' '}{submitError}
+        </p>
+      )}
+
       <div className="cart-actions">
         <button
           type="submit"
-          disabled={submitted && hasErrors}
+          disabled={
+            isSubmitting ||
+            (submitted && hasErrors)
+          }
         >
-          Подтвердить заказ
+          {isSubmitting
+            ? 'Отправка…'
+            : 'Подтвердить заказ'}
         </button>
 
         <button
           type="button"
           className="secondary"
+          disabled={isSubmitting}
           onClick={onCancel}
         >
           Назад

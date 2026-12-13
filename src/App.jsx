@@ -11,7 +11,11 @@ import {
   loadCart,
   saveCart
 } from './utils/cartStorage.js'
-import { fetchProducts } from './api.js'
+import {
+  fetchProducts,
+  createOrder,
+  updateProductStock
+} from './api.js'
 import { calculatePromoDiscount } from './utils/promo.js'
 import { cartReducer } from './utils/cartReducer.js'
 import {
@@ -47,6 +51,11 @@ function App() {
   const [filters, setFilters] = useState(initialFilters)
   const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
+  const [stockUpdateError, setStockUpdateError] = useState(null)
+
   const [lastOrder, setLastOrder] = useState(null)
 
   useEffect(() => {
@@ -138,6 +147,10 @@ function App() {
   }
 
   function addToCart(productId) {
+    if (isSubmitting) {
+      return
+    }
+
     const product = catalog.find(
       product => product.id === productId
     )
@@ -156,6 +169,10 @@ function App() {
   }
 
   function changeQuantity(productId, delta) {
+    if (isSubmitting) {
+      return
+    }
+
     const product = catalog.find(
       product => product.id === productId
     )
@@ -173,6 +190,10 @@ function App() {
   }
 
   function setQuantity(productId, quantity) {
+    if (isSubmitting) {
+      return
+    }
+
     const product = catalog.find(
       product => product.id === productId
     )
@@ -190,6 +211,10 @@ function App() {
   }
 
   function removeFromCart(productId) {
+    if (isSubmitting) {
+      return
+    }
+
     dispatch({
       type: 'remove',
       productId,
@@ -197,6 +222,10 @@ function App() {
   }
 
   function clearCart() {
+    if (isSubmitting) {
+      return
+    }
+
     dispatch({
       type: 'clear',
     })
@@ -204,60 +233,99 @@ function App() {
     setIsCheckout(false)
   }
 
-  function placeOrder(customer) {
-    if (cartLines.length === 0) {
+  async function placeOrder(customer) {
+    if (
+      isSubmitting ||
+      cartLines.length === 0 ||
+      status !== 'success'
+    ) {
       return
     }
 
-    const discount = calculatePromoDiscount(
-      cartTotal,
-      customer.promo
-    )
+    setIsSubmitting(true)
+    setSubmitError(null)
+    setStockUpdateError(null)
 
-    const order = {
-      number: Date.now() % 100000,
+    try {
+      const orderLines = cartLines
 
-      customer,
+      const subtotal = orderLines.reduce(
+        (sum, line) =>
+          sum + line.product.price * line.quantity,
+        0
+      )
 
-      items: cartLines.map(line => ({
-        productId: line.productId,
-        title: line.product.title,
-        price: line.product.price,
-        quantity: line.quantity,
-      })),
+      const discount = calculatePromoDiscount(
+        subtotal,
+        customer.promo
+      )
 
-      promoCode: customer.promo.trim().toUpperCase(),
+      const order = await createOrder({
+        customer,
 
-      subtotal: cartTotal,
+        items: orderLines.map(line => ({
+          productId: line.productId,
+          title: line.product.title,
+          price: line.product.price,
+          quantity: line.quantity,
+        })),
 
-      discount,
+        promoCode: customer.promo
+          .trim()
+          .toUpperCase(),
 
-      total: cartTotal - discount,
-    }
+        subtotal,
 
-    console.log('Новый заказ:', order)
+        discount,
 
-    setCatalog(prev =>
-      prev.map(product => {
-        const item = order.items.find(
-          item => item.productId === product.id
-        )
+        total: subtotal - discount,
 
-        if (!item) {
-          return product
-        }
-
-        return {
-          ...product,
-
-          stock: product.stock - item.quantity,
-        }
+        createdAt: new Date().toISOString(),
       })
-    )
 
-    setLastOrder(order)
-    dispatch({ type: 'clear' })
-    setIsCheckout(false)
+      console.log('Новый заказ:', order)
+
+      const results = await Promise.allSettled(
+        orderLines.map(line =>
+          updateProductStock(
+            line.productId,
+            line.product.stock - line.quantity
+          )
+        )
+      )
+
+      const updatedProducts = results
+        .filter(result =>
+          result.status === 'fulfilled'
+        )
+        .map(result => result.value)
+
+      setCatalog(prev =>
+        prev.map(product =>
+          updatedProducts.find(
+            updated => updated.id === product.id
+          ) ?? product
+        )
+      )
+
+      if (results.some(
+        result => result.status === 'rejected'
+      )) {
+        setStockUpdateError(
+          'Заказ сохранён, но не все остатки удалось обновить. Проверьте данные на сервере.'
+        )
+      }
+
+      setLastOrder(order)
+
+      dispatch({ type: 'clear' })
+
+      setIsCheckout(false)
+    } catch (error) {
+      setSubmitError(error.message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -338,16 +406,27 @@ function App() {
           {lastOrder && (
             <p className="success">
               Спасибо, {lastOrder.customer.name}!
-              Заказ №{lastOrder.number} на{' '}
+              Заказ №{lastOrder.id} на{' '}
               {formatPrice(lastOrder.total)} оформлен.
             </p>
+          )}
+
+          {stockUpdateError && (
+            <div className="load-error">
+              {stockUpdateError}
+            </div>
           )}
 
           {isCheckout && cartLines.length > 0 ? (
             <CheckoutForm
               total={cartTotal}
+              isSubmitting={isSubmitting}
+              submitError={submitError}
               onSubmit={placeOrder}
-              onCancel={() => setIsCheckout(false)}
+              onCancel={() => {
+                setIsCheckout(false)
+                setSubmitError(null)
+              }}
             />
           ) : (
             <Cart
@@ -357,7 +436,12 @@ function App() {
               onSetQuantity={setQuantity}
               onRemove={removeFromCart}
               onClear={clearCart}
-              onCheckout={() => setIsCheckout(true)}
+              onCheckout={() => {
+                if (status === 'success') {
+                  setSubmitError(null)
+                  setIsCheckout(true)
+                }
+              }}
             />
           )}
         </aside>
