@@ -1,9 +1,5 @@
-import { useEffect, useState } from 'react'
-
-import {
-  fetchProductsByCategory
-} from '../api.js'
-
+import { useFetch } from '../hooks/useFetch.js'
+import { fetchProductsByCategory } from '../api.js'
 import { formatPrice } from '../utils/format.js'
 
 function RelatedProducts({
@@ -11,41 +7,17 @@ function RelatedProducts({
   productId,
   onSelect
 }) {
-  const [result, setResult] = useState({
-    category: null,
-    products: [],
-    error: null,
-  })
+  const {
+    data: products,
+    error,
+    isLoading,
+  } = useFetch(
+    fetchProductsByCategory,
+    [category],
+    []
+  )
 
-  useEffect(() => {
-    let ignore = false
-
-    fetchProductsByCategory(category)
-      .then(products => {
-        if (!ignore) {
-          setResult({
-            category,
-            products,
-            error: null,
-          })
-        }
-      })
-      .catch(error => {
-        if (!ignore) {
-          setResult({
-            category,
-            products: [],
-            error: error.message,
-          })
-        }
-      })
-
-    return () => {
-      ignore = true
-    }
-  }, [category])
-
-  if (result.category !== category) {
+  if (isLoading) {
     return (
       <p className="empty">
         Загрузка похожих товаров…
@@ -53,16 +25,16 @@ function RelatedProducts({
     )
   }
 
-  if (result.error) {
+  if (error) {
     return (
       <p className="error">
         Не удалось загрузить похожие товары:
-        {' '}{result.error}
+        {' '}{error}
       </p>
     )
   }
 
-  const related = result.products
+  const related = products
     .filter(product => product.id !== productId)
     .slice(0, 3)
 

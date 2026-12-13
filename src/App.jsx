@@ -8,7 +8,7 @@ import ProductSkeleton from './components/ProductSkeleton.jsx'
 import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
-
+import { useFetch } from './hooks/useFetch.js'
 import { loadFilters, saveFilters } from './utils/filterStorage.js'
 
 import { loadCart, saveCart } from './utils/cartStorage.js'
@@ -33,11 +33,19 @@ function App() {
 
   const shopName = 'ТехноМаркет'
 
-  const [catalog, setCatalog] = useState([])
+  const {
+    data: catalog,
+    error: loadError,
+    isLoading,
+    reload,
+    setData: setCatalog,
+  } = useFetch(fetchProducts, [], [])
 
-  const [status, setStatus] = useState('loading')
-  const [loadError, setLoadError] = useState(null)
-  const [attempt, setAttempt] = useState(0)
+  const status = isLoading
+    ? 'loading'
+    : loadError
+      ? 'error'
+      : 'success'
 
   const [cartItems, dispatch] = useReducer(
     cartReducer,
@@ -57,32 +65,7 @@ function App() {
 
   const [lastOrder, setLastOrder] = useState(null)
 
-  useEffect(() => {
-    let ignore = false
-
-    async function load() {
-      try {
-        const data = await fetchProducts()
-
-        if (!ignore) {
-          setCatalog(data)
-          setLoadError(null)
-          setStatus('success')
-        }
-      } catch (error) {
-        if (!ignore) {
-          setLoadError(error.message)
-          setStatus('error')
-        }
-      }
-    }
-
-    load()
-
-    return () => {
-      ignore = true
-    }
-  }, [attempt])
+  
 
   useEffect(() => {
     saveCart(cartItems)
@@ -131,9 +114,7 @@ function App() {
   }, [cartCount])
 
   function retryLoad() {
-    setStatus('loading')
-    setLoadError(null)
-    setAttempt(prev => prev + 1)
+    reload()
   }
   function getQuantity(productId) {
     const item = cartItems.find(

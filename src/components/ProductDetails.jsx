@@ -1,5 +1,5 @@
 import RelatedProducts from './RelatedProducts.jsx'
-import { useEffect, useState } from 'react'
+import { useFetch } from '../hooks/useFetch.js'
 import { fetchProduct } from '../api.js'
 import { formatPrice } from '../utils/format.js'
 
@@ -11,57 +11,38 @@ function ProductDetails({
   onSelect,
   onClose
 }) {
-  const [result, setResult] = useState({
-    productId: null,
-    product: null,
-    error: null,
-  })
-
-  useEffect(() => {
-    let ignore = false
-
-    fetchProduct(productId)
-      .then(product => {
-        if (!ignore) {
-          setResult({
-            productId,
-            product,
-            error: null,
-          })
-        }
-      })
-      .catch(error => {
-        if (!ignore) {
-          setResult({
-            productId,
-            product: null,
-            error: error.message,
-          })
-        }
-      })
-
-    return () => {
-      ignore = true
-    }
-  }, [productId])
+  const {
+    data: product,
+    error,
+    isLoading,
+    reload,
+  } = useFetch(fetchProduct, [productId])
 
   let content
 
-  if (result.productId !== productId) {
+  if (isLoading) {
     content = (
       <p className="empty">
         Загрузка…
       </p>
     )
-  } else if (result.error) {
+  } else if (error) {
     content = (
-      <p className="error">
-        Не удалось загрузить товар:
-        {' '}{result.error}
-      </p>
+      <div className="load-error">
+        <p>
+          Не удалось загрузить товар:
+          {' '}{error}
+        </p>
+
+        <button
+          type="button"
+          onClick={reload}
+        >
+          Повторить
+        </button>
+      </div>
     )
   } else {
-    const product = result.product
 
     const currentStock = stock ?? product.stock
 
