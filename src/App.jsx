@@ -6,7 +6,7 @@ import ProductList from './components/ProductList.jsx'
 import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
-import { products } from './data/products.js'
+import { fetchProducts } from './api.js'
 import { calculatePromoDiscount } from './utils/promo.js'
 import { cartReducer } from './utils/cartReducer.js'
 import {
@@ -24,16 +24,50 @@ const initialFilters = {
 }
 
 function App() {
-  const [catalog, setCatalog] = useState(products)
+
   const shopName = 'ТехноМаркет'
+
+  const [catalog, setCatalog] = useState([])
+
+  const [status, setStatus] = useState('loading')
+  const [loadError, setLoadError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
 
   const [cartItems, dispatch] = useReducer(
     cartReducer,
     []
   )
+
   const [filters, setFilters] = useState(initialFilters)
   const [isCheckout, setIsCheckout] = useState(false)
   const [lastOrder, setLastOrder] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      try {
+        const data = await fetchProducts()
+
+        if (!ignore) {
+          setCatalog(data)
+          setLoadError(null)
+          setStatus('success')
+        }
+      } catch (error) {
+        if (!ignore) {
+          setLoadError(error.message)
+          setStatus('error')
+        }
+      }
+    }
+
+    load()
+
+    return () => {
+      ignore = true
+    }
+  }, [attempt])
 
   const categories = [
     ...new Set(catalog.map(product => product.category))
@@ -48,12 +82,15 @@ function App() {
     filters.sort
   )
 
-  const cartLines = cartItems.map(item => ({
-    ...item,
-    product: catalog.find(
-      product => product.id === item.productId
-    ),
-  }))
+  const cartLines = cartItems
+    .map(item => ({
+      ...item,
+
+      product: catalog.find(
+        product => product.id === item.productId
+      ),
+    }))
+    .filter(line => line.product !== undefined)
 
   const cartCount = cartLines.reduce(
     (sum, line) => sum + line.quantity,
@@ -70,6 +107,11 @@ function App() {
       : 'ТехноМаркет'
   }, [cartCount])
 
+  function retryLoad() {
+    setStatus('loading')
+    setLoadError(null)
+    setAttempt(prev => prev + 1)
+  }
   function updateFilter(name, value) {
     setFilters(prev => ({
       ...prev,
@@ -212,23 +254,54 @@ function App() {
 
       <main className="layout">
         <div>
-          <Filters
-            filters={filters}
-            categories={categories}
-            onChange={updateFilter}
-            onReset={() => setFilters(initialFilters)}
-          />
+          {status === 'loading' && (
+            <p className="empty">
+              Загрузка каталога…
+            </p>
+          )}
 
-          <p className="results-count">
-            Найдено {visibleProducts.length} из {catalog.length}
-          </p>
+          {status === 'error' && (
+            <div className="load-error">
+              <p>
+                Не удалось загрузить каталог.
+                {' '}{loadError}
+              </p>
 
-          <ProductList
-            products={visibleProducts}
-            cartItems={cartItems}
-            onAdd={addToCart}
-            onReset={() => setFilters(initialFilters)}
-          />
+              <button
+                type="button"
+                onClick={retryLoad}
+              >
+                Повторить
+              </button>
+            </div>
+          )}
+
+          {status === 'success' && (
+            <>
+              <Filters
+                filters={filters}
+                categories={categories}
+                onChange={updateFilter}
+                onReset={() =>
+                  setFilters(initialFilters)
+                }
+              />
+
+              <p className="results-count">
+                Найдено {visibleProducts.length}
+                {' '}из {catalog.length}
+              </p>
+
+              <ProductList
+                products={visibleProducts}
+                cartItems={cartItems}
+                onAdd={addToCart}
+                onReset={() =>
+                  setFilters(initialFilters)
+                }
+              />
+            </>
+          )}
         </div>
 
         <aside>
