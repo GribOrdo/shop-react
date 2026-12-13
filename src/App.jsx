@@ -250,7 +250,57 @@ function App() {
     setStockUpdateError(null)
 
     try {
-      const orderLines = cartLines
+      const freshCatalog = await fetchProducts()
+
+      const errors = []
+
+      const orderLines = cartItems.map(item => {
+        const product = freshCatalog.find(
+          product => product.id === item.productId
+        )
+
+        if (!product) {
+          errors.push(
+            `Товар с ID ${item.productId} больше недоступен.`
+          )
+
+          return null
+        }
+
+        if (item.quantity > product.stock) {
+          errors.push(
+            `${product.title}: осталось ${product.stock} шт., в корзине ${item.quantity} шт.`
+          )
+        }
+
+        return {
+          ...item,
+          product,
+        }
+      }).filter(line => line !== null)
+
+      if (orderLines.length === cartItems.length) {
+        setCatalog(freshCatalog)
+      }
+
+      if (errors.length > 0) {
+        throw new Error(errors.join(' '))
+      }
+
+      const pricesChanged = orderLines.some(line => {
+        const previous = cartLines.find(
+          item => item.productId === line.productId
+        )
+
+        return previous &&
+          previous.product.price !== line.product.price
+      })
+
+      if (pricesChanged) {
+        throw new Error(
+          'Цены товаров изменились. Проверьте новую сумму и подтвердите заказ повторно.'
+        )
+      }
 
       const subtotal = orderLines.reduce(
         (sum, line) =>
