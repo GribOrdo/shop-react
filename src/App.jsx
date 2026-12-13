@@ -8,21 +8,17 @@ import ProductSkeleton from './components/ProductSkeleton.jsx'
 import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
-import {
-  loadCart,
-  saveCart
-} from './utils/cartStorage.js'
-import {
-  fetchProducts,
-  createOrder,
-  updateProductStock
-} from './api.js'
+
+import { loadFilters, saveFilters } from './utils/filterStorage.js'
+
+import { loadCart, saveCart } from './utils/cartStorage.js'
+
+import { fetchProducts, createOrder, updateProductStock } from './api.js'
+
 import { calculatePromoDiscount } from './utils/promo.js'
 import { cartReducer } from './utils/cartReducer.js'
-import {
-  filterProducts,
-  sortProducts
-} from './utils/catalog.js'
+
+import { filterProducts, sortProducts } from './utils/catalog.js'
 
 import './App.css'
 
@@ -49,7 +45,9 @@ function App() {
     loadCart
   )
 
-  const [filters, setFilters] = useState(initialFilters)
+  const [filters, setFilters] = useState(
+    () => loadFilters(initialFilters)
+  )
   const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
 
@@ -89,6 +87,10 @@ function App() {
   useEffect(() => {
     saveCart(cartItems)
   }, [cartItems])
+
+  useEffect(() => {
+    saveFilters(filters)
+  }, [filters])
 
   const categories = [
     ...new Set(catalog.map(product => product.category))
