@@ -7,6 +7,10 @@ import ProductDetails from './components/ProductDetails.jsx'
 import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
+import {
+  loadCart,
+  saveCart
+} from './utils/cartStorage.js'
 import { fetchProducts } from './api.js'
 import { calculatePromoDiscount } from './utils/promo.js'
 import { cartReducer } from './utils/cartReducer.js'
@@ -36,7 +40,8 @@ function App() {
 
   const [cartItems, dispatch] = useReducer(
     cartReducer,
-    []
+    [],
+    loadCart
   )
 
   const [filters, setFilters] = useState(initialFilters)
@@ -70,6 +75,10 @@ function App() {
       ignore = true
     }
   }, [attempt])
+
+  useEffect(() => {
+    saveCart(cartItems)
+  }, [cartItems])
 
   const categories = [
     ...new Set(catalog.map(product => product.category))
