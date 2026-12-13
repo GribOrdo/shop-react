@@ -350,3 +350,57 @@ textarea {
   border: 0;
   min-width: 0;
 }
+.skeleton-card {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skeleton {
+  background: #d0d7de;
+  border-radius: 6px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-category {
+  width: 40%;
+  height: 14px;
+}
+
+.skeleton-title {
+  width: 90%;
+  height: 25px;
+}
+
+.skeleton-price {
+  width: 55%;
+  height: 26px;
+}
+
+.skeleton-stock {
+  width: 65%;
+  height: 16px;
+}
+
+.skeleton-button {
+  width: 100%;
+  height: 36px;
+  margin-top: auto;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
