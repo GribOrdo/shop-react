@@ -1,7 +1,15 @@
 import { formatPrice } from '../utils/format.js'
 
-function ProductCard({ product, inCart, onAdd }) {
-  const available = product.stock - inCart
+function ProductCard({
+  product,
+  inCart,
+  onAdd,
+  onSelect
+}) {
+  const available = Math.max(
+    0,
+    product.stock - inCart
+  )
 
   const hasDiscount = product.oldPrice > product.price
 
@@ -18,7 +26,15 @@ function ProductCard({ product, inCart, onAdd }) {
         {product.category}
       </span>
 
-      <h2>{product.title}</h2>
+      <h2>
+        <button
+          type="button"
+          className="title-link"
+          onClick={() => onSelect(product.id)}
+        >
+          {product.title}
+        </button>
+      </h2>
 
       {hasDiscount && (
         <div className="card-discount">

@@ -4,6 +4,7 @@ function ProductList({
   products,
   cartItems,
   onAdd,
+  onSelect,
   onReset
 }) {
   if (products.length === 0) {
@@ -38,6 +39,7 @@ function ProductList({
             product={product}
             inCart={item ? item.quantity : 0}
             onAdd={onAdd}
+            onSelect={onSelect}
           />
         )
       })}

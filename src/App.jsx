@@ -3,6 +3,7 @@ import { formatPrice } from './utils/format.js'
 import { useState, useReducer, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import ProductList from './components/ProductList.jsx'
+import ProductDetails from './components/ProductDetails.jsx'
 import Footer from './components/Footer.jsx'
 import Cart from './components/Cart.jsx'
 import Filters from './components/Filters.jsx'
@@ -39,6 +40,7 @@ function App() {
   )
 
   const [filters, setFilters] = useState(initialFilters)
+  const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
   const [lastOrder, setLastOrder] = useState(null)
 
@@ -111,6 +113,13 @@ function App() {
     setStatus('loading')
     setLoadError(null)
     setAttempt(prev => prev + 1)
+  }
+  function getQuantity(productId) {
+    const item = cartItems.find(
+      item => item.productId === productId
+    )
+
+    return item ? item.quantity : 0
   }
   function updateFilter(name, value) {
     setFilters(prev => ({
@@ -278,6 +287,17 @@ function App() {
 
           {status === 'success' && (
             <>
+              {selectedId !== null && (
+                <ProductDetails
+                  productId={selectedId}
+                  stock={catalog.find(
+                    product => product.id === selectedId
+                  )?.stock}
+                  inCart={getQuantity(selectedId)}
+                  onAdd={addToCart}
+                  onClose={() => setSelectedId(null)}
+                />
+              )}
               <Filters
                 filters={filters}
                 categories={categories}
@@ -296,6 +316,7 @@ function App() {
                 products={visibleProducts}
                 cartItems={cartItems}
                 onAdd={addToCart}
+                onSelect={setSelectedId}
                 onReset={() =>
                   setFilters(initialFilters)
                 }
