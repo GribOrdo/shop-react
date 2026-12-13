@@ -1,3 +1,4 @@
+import RelatedProducts from './RelatedProducts.jsx'
 import { useEffect, useState } from 'react'
 import { fetchProduct } from '../api.js'
 import { formatPrice } from '../utils/format.js'
@@ -7,6 +8,7 @@ function ProductDetails({
   stock,
   inCart,
   onAdd,
+  onSelect,
   onClose
 }) {
   const [result, setResult] = useState({
@@ -88,6 +90,12 @@ function ProductDetails({
         <h2>{product.title}</h2>
 
         <p>{product.description}</p>
+
+        <RelatedProducts
+          category={product.category}
+          productId={product.id}
+          onSelect={onSelect}
+        />
 
         {hasDiscount && (
           <div className="card-discount">

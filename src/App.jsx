@@ -373,6 +373,7 @@ function App() {
                   )?.stock}
                   inCart={getQuantity(selectedId)}
                   onAdd={addToCart}
+                  onSelect={setSelectedId}
                   onClose={() => setSelectedId(null)}
                 />
               )}

@@ -404,3 +404,36 @@ textarea {
     animation: none;
   }
 }
+.related-products {
+  margin-top: 20px;
+  margin-bottom: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #d0d7de;
+}
+
+  .related-products h3 {
+    margin-top: 0;
+  }
+
+.related-list {
+  display: grid;
+  grid-template-columns: repeat( auto-fit, minmax(130px, 1fr) );
+  gap: 12px;
+}
+
+.related-card {
+  padding: 12px;
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+}
+
+  .related-card .title-link {
+    font-weight: bold;
+  }
+
+.related-price {
+  margin-bottom: 0;
+  color: #1a7f37;
+  font-weight: bold;
+}
