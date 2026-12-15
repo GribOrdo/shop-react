@@ -1,17 +1,18 @@
-import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router'
 import CatalogResults from '../components/CatalogResults.jsx'
-import { loadFilters, saveFilters } from '../utils/filterStorage.js'
-
-const initialFilters = { query: '', category: '', onlyInStock: false, sort: 'price-asc' }
+import { filtersFromSearchParams, filtersToSearchParams } from '../utils/catalog.js'
 
 function CatalogPage() {
-    const [filters, setFilters] = useState(() => loadFilters(initialFilters))
-    useEffect(() => { saveFilters(filters) }, [filters])
-    return (
-        <CatalogResults filters={filters}
-            onChange={(name, value) => setFilters(prev => ({ ...prev, [name]: value }))}
-            onReset={() => setFilters(initialFilters)} />
-    )
+    const [searchParams, setSearchParams] = useSearchParams()
+    const filters = filtersFromSearchParams(searchParams)
+
+    function updateFilter(name, value) {
+        setSearchParams(filtersToSearchParams({ ...filters, [name]: value }), {
+            replace: name === 'query',
+        })
+    }
+    return <CatalogResults filters={filters} onChange={updateFilter}
+        onReset={() => setSearchParams({})} />
 }
 
 export default CatalogPage
