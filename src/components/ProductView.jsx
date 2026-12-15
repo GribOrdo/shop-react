@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
+import Breadcrumbs from './Breadcrumbs.jsx'
 import ProductPrice from './ProductPrice.jsx'
 import RelatedProducts from './RelatedProducts.jsx'
 
@@ -12,7 +13,7 @@ function ProductView({ product }) {
     const available = Math.max(0, current.stock - inCart)
     return (
         <section className="details">
-            <Link to="/">← Каталог</Link>
+            <Breadcrumbs product={current} />
             <p className="card-category">{current.category}</p>
             <h2>{current.title}</h2>
             <p>{current.description}</p>
