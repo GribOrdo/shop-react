@@ -1,13 +1,15 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
 import CartPage from './pages/CartPage.jsx'
-import CheckoutPage from './pages/CheckoutPage.jsx'
-import OrderPage from './pages/OrderPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import './App.css'
 import './Router.css'
+
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'))
+const OrderPage = lazy(() => import('./pages/OrderPage.jsx'))
 
 function App() {
     return (

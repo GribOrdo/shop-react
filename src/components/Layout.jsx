@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Header from './Header.jsx'
 import Footer from './Footer.jsx'
@@ -9,7 +9,11 @@ function Layout() {
     return (
         <>
             <Header />
-            <main className="page-main"><Outlet /></main>
+            <main className="page-main">
+                <Suspense fallback={<p className="empty">Загрузка страницы…</p>}>
+                    <Outlet />
+                </Suspense>
+            </main>
             <Footer shopName="ТехноМаркет" year={new Date().getFullYear()} />
         </>
     )
