@@ -6,7 +6,7 @@ import Filters from './Filters.jsx'
 import ProductList from './ProductList.jsx'
 import ProductSkeleton from './ProductSkeleton.jsx'
 
-function CatalogResults({ filters, onChange, onReset, onSelect }) {
+function CatalogResults({ filters, onChange, onReset }) {
     const { products, status } = useCatalog()
     const { ids, error, isLoading, reload, reset } = useDebouncedSearch(filters.query)
     const categories = [...new Set(products.map(p => p.category))].toSorted()
@@ -38,7 +38,7 @@ function CatalogResults({ filters, onChange, onReset, onSelect }) {
             ) : (
                 <>
                     <p className="results-count">Найдено {visibleProducts.length} из {products.length}</p>
-                    <ProductList products={visibleProducts} onSelect={onSelect} onReset={resetAll} />
+                    <ProductList products={visibleProducts} onReset={resetAll} />
                 </>
             )}
         </>

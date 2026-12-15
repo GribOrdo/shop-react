@@ -1,3 +1,4 @@
+import { Link, NavLink } from 'react-router'
 import { useCatalog } from '../context/CatalogContext.js'
 import { useCart } from '../context/CartContext.js'
 import { formatPrice } from '../utils/format.js'
@@ -9,13 +10,16 @@ function Header() {
     return (
         <header className="header">
             <div>
-                <h1>ТехноМаркет</h1>
+                <Link to="/" className="brand">ТехноМаркет</Link>
                 <p>Товаров в каталоге: {products.length}</p>
                 <p>Товаров в наличии: {availableCount}</p>
             </div>
-            <div className="header-cart">
-                {count > 0 ? `Корзина: ${count} шт. на ${formatPrice(total)}` : 'Корзина пуста'}
-            </div>
+            <nav className="nav" aria-label="Главное меню">
+                <NavLink to="/" end>Каталог</NavLink>
+                <NavLink to="/cart">
+                    {count > 0 ? `Корзина: ${count} шт. на ${formatPrice(total)}` : 'Корзина'}
+                </NavLink>
+            </nav>
         </header>
     )
 }
