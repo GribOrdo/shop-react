@@ -8,12 +8,22 @@ function CatalogPage() {
     const [searchParams, setSearchParams] = useSearchParams()
     const filters = filtersFromSearchParams(searchParams)
 
+    const rawPage = Number(searchParams.get('page') ?? 1)
+    const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1
+
+    function changePage(page) {
+        const params = filtersToSearchParams(filters)
+        if (page > 1) params.page = String(page)
+        setSearchParams(params)
+    }
+
     function updateFilter(name, value) {
         setSearchParams(filtersToSearchParams({ ...filters, [name]: value }), {
             replace: name === 'query',
         })
     }
     return <CatalogResults filters={filters} onChange={updateFilter}
+        requestedPage={requestedPage} onPageChange={changePage}
         onReset={() => setSearchParams({})} />
 }
 

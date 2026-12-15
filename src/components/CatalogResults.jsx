@@ -4,9 +4,10 @@ import { filterProducts, sortProducts } from '../utils/catalog.js'
 import CatalogStatus from './CatalogStatus.jsx'
 import Filters from './Filters.jsx'
 import ProductList from './ProductList.jsx'
+import Pagination from './Pagination.jsx'
 import ProductSkeleton from './ProductSkeleton.jsx'
 
-function CatalogResults({ filters, onChange, onReset }) {
+function CatalogResults({ filters, onChange, onReset, requestedPage = 1, onPageChange }) {
     const { products, status } = useCatalog()
     const { ids, error, isLoading, reload, reset } = useDebouncedSearch(filters.query)
     const categories = [...new Set(products.map(p => p.category))].toSorted()
@@ -15,6 +16,11 @@ function CatalogResults({ filters, onChange, onReset }) {
         : products.filter(p => ids.includes(p.id))
     const visibleProducts = sortProducts(
         filterProducts(matched, { ...filters, query: '' }), filters.sort)
+
+    const PAGE_SIZE = 4
+    const pageCount = Math.max(1, Math.ceil(visibleProducts.length / PAGE_SIZE))
+    const page = Math.min(pageCount, Math.max(1, requestedPage))
+    const pageProducts = visibleProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
     function change(name, value) {
         if (name === 'query' && value.trim() !== filters.query.trim()) reset()
@@ -38,7 +44,8 @@ function CatalogResults({ filters, onChange, onReset }) {
             ) : (
                 <>
                     <p className="results-count">Найдено {visibleProducts.length} из {products.length}</p>
-                    <ProductList products={visibleProducts} onReset={resetAll} />
+                    <ProductList products={pageProducts} onReset={resetAll} />
+                    <Pagination page={page} pageCount={pageCount} onChange={onPageChange} />
                 </>
             )}
         </>
