@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
@@ -6,7 +7,8 @@ import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
 
 function CheckoutPage() {
-    const { total, cartItems, missingItems, clearCart, placeOrder, isSubmitting } = useCart()
+    useDocumentTitle('Оформление заказа')
+    const { lines, total, cartItems, missingItems, clearCart, placeOrder, isSubmitting } = useCart()
     const { status } = useCatalog()
     const navigate = useNavigate()
     const [submitError, setSubmitError] = useState(null)

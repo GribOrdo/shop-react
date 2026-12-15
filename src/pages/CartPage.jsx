@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { Link, useNavigate } from 'react-router'
 import Cart from '../components/Cart.jsx'
 import CartIssues from '../components/CartIssues.jsx'
@@ -6,6 +7,7 @@ import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
 
 function CartPage() {
+    useDocumentTitle('Корзина')
     const { lines, total, changeQuantity, setQuantity, removeFromCart, clearCart,
         missingItems, isSubmitting } = useCart()
     const { status } = useCatalog()

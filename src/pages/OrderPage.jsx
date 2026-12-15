@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { Link, useParams } from 'react-router'
 import { fetchOrder } from '../api.js'
 import { useFetch } from '../hooks/useFetch.js'
@@ -8,6 +9,7 @@ function OrderPage() {
     const { orderId } = useParams()
     const { stockWarning } = useCart()
     const { data: order, error, errorStatus, isLoading, reload } = useFetch(fetchOrder, [orderId])
+    useDocumentTitle(isLoading ? 'Загрузка заказа' : errorStatus === 404 ? 'Заказ не найден' : error ? 'Ошибка загрузки' : `Заказ №${order.id}`)
     if (isLoading) return <p className="empty">Загрузка заказа…</p>
     if (error) return (
         <section className="details narrow">
