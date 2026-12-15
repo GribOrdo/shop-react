@@ -4,6 +4,7 @@ import { filterProducts, sortProducts } from '../utils/catalog.js'
 import CatalogStatus from './CatalogStatus.jsx'
 import Filters from './Filters.jsx'
 import ProductList from './ProductList.jsx'
+import RecentProducts from './RecentProducts.jsx'
 import Pagination from './Pagination.jsx'
 import ProductSkeleton from './ProductSkeleton.jsx'
 
@@ -34,6 +35,7 @@ function CatalogResults({ filters, onChange, onReset, requestedPage = 1, onPageC
 
     return (
         <>
+            <RecentProducts />
             <Filters filters={filters} categories={categories}
                 onChange={change} onReset={resetAll} />
             {isLoading ? <ProductSkeleton /> : error ? (

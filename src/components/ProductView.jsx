@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { rememberProduct } from '../utils/recentStorage.js'
 import { Link } from 'react-router'
 import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
@@ -11,6 +13,7 @@ function ProductView({ product }) {
     const current = products.find(p => p.id === product.id) ?? product
     const inCart = getQuantity(product.id)
     const available = Math.max(0, current.stock - inCart)
+    useEffect(() => { rememberProduct(product.id) }, [product.id])
     return (
         <section className="details">
             <Breadcrumbs product={current} />
