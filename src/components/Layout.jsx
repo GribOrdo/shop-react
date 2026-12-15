@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router'
 import Header from './Header.jsx'
 import Footer from './Footer.jsx'
 
+const currentYear = new Date().getFullYear()
+
 function Layout() {
     const { pathname } = useLocation()
     useEffect(() => { window.scrollTo(0, 0) }, [pathname])
@@ -14,7 +16,7 @@ function Layout() {
                     <Outlet />
                 </Suspense>
             </main>
-            <Footer shopName="ТехноМаркет" year={new Date().getFullYear()} />
+        <Footer shopName="ТехноМаркет" year={currentYear} />
         </>
     )
 }

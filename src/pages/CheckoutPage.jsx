@@ -8,7 +8,7 @@ import { useCatalog } from '../context/CatalogContext.js'
 
 function CheckoutPage() {
     useDocumentTitle('Оформление заказа')
-    const { lines, total, cartItems, missingItems, clearCart, placeOrder, isSubmitting } = useCart()
+    const { total, cartItems, missingItems, clearCart, placeOrder, isSubmitting } = useCart()
     const { status } = useCatalog()
     const navigate = useNavigate()
     const [submitError, setSubmitError] = useState(null)

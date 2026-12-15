@@ -7,6 +7,7 @@ function Header() {
     const { products } = useCatalog()
     const { count, total } = useCart()
     const availableCount = products.filter(p => p.stock > 0).length
+    const categories = [...new Set(products.map(p => p.category))].toSorted()
     return (
         <header className="header">
             <div>
@@ -19,6 +20,13 @@ function Header() {
                 <NavLink to="/cart">
                     {count > 0 ? `Корзина: ${count} шт. на ${formatPrice(total)}` : 'Корзина'}
                 </NavLink>
+            </nav>
+            <nav className="nav category-nav" aria-label="Категории товаров">
+                {categories.map(category => (
+                    <NavLink key={category} to={`/category/${encodeURIComponent(category)}`} end>
+                        {category}
+                    </NavLink>
+                ))}
             </nav>
         </header>
     )

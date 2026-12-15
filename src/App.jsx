@@ -29,6 +29,7 @@ const router = createBrowserRouter([
         hydrateFallbackElement: <p className="empty">Загрузка страницы…</p>,
         children: [
             { index: true, element: <CatalogPage /> },
+            { path: 'category/:name', element: <CatalogPage /> },
             { path: 'products/:productId', element: <ProductPage />,
                 loader: productLoader, errorElement: <ProductErrorPage /> },
             { path: 'cart', element: <CartPage /> },
